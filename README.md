@@ -1,10 +1,48 @@
-# 爪爪看板 · Windows 原生版
+<h1 align="center">NetLens · 爪爪看板</h1>
 
-双击 **NetLens.exe**。小窗点“看软件走哪条路”进入原生窗口，点“网站打不开？”进入体检。右下角爪印图标可退出。关闭主窗口会回到小窗。使用本机已有的 .NET 9 Desktop Runtime，无须浏览器、管理员权限或抓包驱动。
+<p align="center">Windows 11 原生网络看板，把网速、软件流量和网站的代理去向放在一起。</p>
+
+<p align="center">
+  <img src="docs/images/widget.png" width="480" alt="爪爪看板悬浮窗：查看 Wi-Fi、系统代理、隧道网卡和实时下载上传速度">
+</p>
+
+<p align="center">
+  <a href="#界面预览">界面预览</a> ·
+  <a href="#快速开始">快速开始</a> ·
+  <a href="#流量中心">流量与预算</a> ·
+  <a href="#接入-flclash">接入 FlClash</a> ·
+  <a href="#从源码构建">从源码构建</a>
+</p>
+
+## 界面预览
+
+悬浮窗默认停在屏幕右上角。点「看软件走哪条路」打开主窗口，点「网站打不开？」检查连接。下面的截图均使用演示数据，点击图片可查看大图。
+
+| 网站去向 · 哪些网站走了代理？ | 软件流向 · 请求先交给谁？ |
+| :--- | :--- |
+| [![网站去向：同一个 Chrome 通过 TUN 访问两个网站，一个直连，一个走代理](docs/images/websites.png)](docs/images/websites.png) | [![软件流向：从浏览器追到 TUN 接管或本机代理入口](docs/images/flow.png)](docs/images/flow.png) |
+| 搜索域名，查看直连、代理节点或拦截结果。点击「看路径」可查看判断依据。 | 左边是软件，右边是第一站。线条反映连接数，不代表流量大小。 |
+| **流量中心 · 哪个软件用得最多？** | **每日流量 · 今天用了多少？** |
+| [![流量中心：最近 60 秒的网速曲线、各软件的下载量和上传量](docs/images/traffic.png)](docs/images/traffic.png) | [![每日流量：按日期查看 Wi-Fi、有线网卡、代理和直连的收发量](docs/images/daily.png)](docs/images/daily.png) |
+| 对照网速曲线和软件排行榜，查看今天、昨天、近 7 天或本月的用量。 | 选中一天，查看各项上传和下载。Wi-Fi 和代理可能包含同一份流量，不能直接相加。 |
+
+**读图示例：** 在「网站去向」里，Chrome 的两条连接都由 TUN 接管，但 `news.example` 直连，`relay.example` 走「测试节点 A」。要判断是否用了代理节点，先看「分流结果」，再看「怎么接入的」。
+
+## 快速开始
+
+1. 需要 Windows x64 和 .NET 9 Desktop Runtime。仓库提供源码，请先按[构建说明](#从源码构建)生成 `NetLens.exe`。
+2. 双击运行即可查看实体网卡的网速与每日流量，无需浏览器或抓包驱动。关闭主窗口会回到悬浮窗，点「收起」后仍在托盘统计。
+3. 要看软件排行、代理节点或网站分流，请[接入 FlClash](#接入-flclash)。没有分流记录时，看板不会把网卡连接直接判成直连。
 
 ## 流量中心
 
-点击顶部或托盘菜单「流量中心」，也可用 NetLens.exe --stats 直达。
+点击顶部或托盘菜单「流量中心」，也可用 `NetLens.exe --stats` 直达。
+
+### 代理节点与每月预算
+
+切换到「代理节点」，可按实际出口查看用量。示例中，三个节点本月共用 **8.13 GB**，约占 **10 GB** 预算的 **81.3%**。这只是演示，首次运行默认不设置预算。
+
+![代理节点排行榜与每月预算：查看各出口的上传、下载、占比和本月剩余额度](docs/images/nodes.png)
 
 - 网速：最近 60 秒实体网卡收发速度，每秒采样，绿色下载、橙色上传，不叠加 TUN。
 - 软件排行榜：统计 FlClash 可见的连接，包括其报告的直连；未上报进程名的归「未知软件」。节点按代理出口名称汇总，不含直连和策略组。可查今天、昨天、近 7 天、本月；占比仅指榜内占比，不是全部网卡的占比。每类每天超过 512 个名称后其余合并。短连接可能漏记。
@@ -23,7 +61,7 @@
 - 每 15 秒左右及正常退出时保存到 %LOCALAPPDATA%\NetLens\daily.json，最多保留 90 个记录日。按日期保存汇总字节、软件及节点显示名称，不单独记录地址、网址或逐条访问记录。如需清空，退出程序后移走该文件。异常退出可能损失最后数秒的数据。
 - 字段依据：[Mihomo 快照](https://github.com/MetaCubeX/mihomo/blob/Meta/tunnel/statistic/manager.go)、[连接计数](https://github.com/MetaCubeX/mihomo/blob/Meta/tunnel/statistic/tracker.go)。
 
-## 怎么看 Chrome 的每个网站
+## 接入 FlClash
 
 1. 在 FlClash 中启用外部控制，仅限本机 127.0.0.1。记下**控制端口**，不同于 Windows 代理入口（如 7890）。不要打开局域网访问，也不要分享控制密钥。
 2. 打开“网站去向”。如果已看到“FlClash 已接入”，不用再设置。否则点“接入 FlClash”，填控制端口。程序自动识别 FlClash 写到配置中的本机地址，也支持环境变量 NETLENS_CONTROLLER（本机端口或 127.0.0.1:端口）。若需要认证，请只在本机 Windows 用户环境变量中设置 NETLENS_SECRET，重新打开软件。不要把值写在命令、截图或聊天中。
@@ -48,9 +86,11 @@
 
 [内核连接字段](https://wiki.metacubex.one/api/#connections) · [TUN 配置](https://wiki.metacubex.one/config/inbound/tun/) · [链路顺序](https://github.com/MetaCubeX/mihomo/blob/Meta/constant/adapters.go)
 
-## 从源码构建（Windows x64，需要 .NET 9 SDK）
+## 从源码构建
 
-源码：Program.cs、Dashboard.xaml、Dashboard.xaml.cs、Routing.cs、Network.cs、DailyPage.cs、Usage.cs、UsageTests.cs、StatsPage.cs、Startup.cs、TrafficStats.cs、PlusTests.cs、Native.cs、Diagnostics.cs、Widget.cs、Tests.cs、NetLens.csproj；图标 NetLens.ico、插画 Mascots.png。在仓库根目录打开 PowerShell，执行下面的命令。
+在 Windows x64 上安装 .NET 9 SDK。
+
+在仓库根目录打开 PowerShell，执行下面的命令：
 
 ```powershell
 dotnet publish .\src\NetLens.csproj -c Release -o .\build

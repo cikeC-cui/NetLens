@@ -28,3 +28,11 @@
 *.jpg
 *.jpeg
 *.webp
+
+# Reviewed demo screenshots only
+!/docs/images/daily.png
+!/docs/images/flow.png
+!/docs/images/nodes.png
+!/docs/images/traffic.png
+!/docs/images/websites.png
+!/docs/images/widget.png
