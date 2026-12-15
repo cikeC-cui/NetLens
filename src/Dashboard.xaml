@@ -1,0 +1,299 @@
+<Window x:Class="NetLens.Dashboard"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:local="clr-namespace:NetLens"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="爪爪看板  ·  网站与网络去向" Width="1160" Height="800" MinWidth="926" MinHeight="625"
+    WindowStartupLocation="CenterScreen" Background="#FFF9EE" Foreground="#49342A" FontSize="14"
+    FontFamily="Microsoft YaHei UI" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+ <Window.Resources>
+   <local:IconCache x:Key="icons"/>
+   <Style TargetType="Button">
+    <Setter Property="Background" Value="#FFFCF5"/><Setter Property="Foreground" Value="#533F31"/>
+    <Setter Property="BorderBrush" Value="#E1CEB3"/><Setter Property="Cursor" Value="Hand"/>
+    <Setter Property="Padding" Value="15,9"/><Setter Property="FontWeight" Value="SemiBold"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+     <Border x:Name="shell" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="12" Padding="{TemplateBinding Padding}">
+      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="shell" Property="BorderBrush" Value="#B68041"/><Setter TargetName="shell" Property="Background" Value="#FFEBBE"/></Trigger>
+      <Trigger Property="IsPressed" Value="True"><Setter TargetName="shell" Property="Background" Value="#FFD786"/></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="shell" Property="Opacity" Value="0.6"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+   </Style>
+   <Style x:Key="gold" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+    <Setter Property="Background" Value="#FFD27D"/><Setter Property="BorderBrush" Value="#CF9551"/>
+   </Style>
+   <Style x:Key="soft" TargetType="TextBlock">
+    <Setter Property="FontSize" Value="13"/><Setter Property="Foreground" Value="#806352"/>
+    <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="LineHeight" Value="21"/>
+   </Style>
+   <Style x:Key="heading" TargetType="TextBlock"><Setter Property="FontWeight" Value="Bold"/><Setter Property="FontSize" Value="19"/></Style>
+   <Style x:Key="box" TargetType="Border">
+    <Setter Property="Background" Value="#FFFEF9"/><Setter Property="BorderBrush" Value="#E4D1B6"/><Setter Property="BorderThickness" Value="1"/>
+    <Setter Property="CornerRadius" Value="18"/><Setter Property="Padding" Value="18,14"/>
+   </Style>
+   <Style TargetType="TextBox">
+    <Setter Property="VerticalContentAlignment" Value="Center"/><Setter Property="FontSize" Value="14"/>
+    <Setter Property="Background" Value="#FFFDF7"/><Setter Property="Foreground" Value="#49342A"/>
+    <Setter Property="Padding" Value="10,7"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TextBox">
+     <Border x:Name="frame" Background="{TemplateBinding Background}" CornerRadius="11" BorderThickness="1" BorderBrush="#DFCAAB"><ScrollViewer x:Name="PART_ContentHost"/></Border>
+     <ControlTemplate.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="frame" Property="BorderBrush" Value="#C58032"/></Trigger></ControlTemplate.Triggers>
+    </ControlTemplate></Setter.Value></Setter>
+   </Style>
+   <Style TargetType="DataGrid">
+    <Setter Property="Background" Value="#FFFEF9"/><Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Foreground" Value="#49342A"/><Setter Property="RowBackground" Value="#FFFEF9"/>
+    <Setter Property="HeadersVisibility" Value="Column"/><Setter Property="RowHeight" Value="49"/>
+    <Setter Property="GridLinesVisibility" Value="Horizontal"/><Setter Property="HorizontalGridLinesBrush" Value="#F1E8DA"/>
+    <Setter Property="AutoGenerateColumns" Value="False"/><Setter Property="IsReadOnly" Value="True"/>
+    <Setter Property="SelectionMode" Value="Single"/><Setter Property="CanUserReorderColumns" Value="False"/>
+    <Setter Property="CanUserResizeRows" Value="False"/><Setter Property="CanUserSortColumns" Value="False"/>
+    <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+   </Style>
+   <Style TargetType="DataGridCell">
+    <Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="8,2"/>
+    <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="DataGridCell">
+      <Border Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}"><ContentPresenter VerticalAlignment="Center"/></Border>
+    </ControlTemplate></Setter.Value></Setter>
+    <Style.Triggers><Trigger Property="IsSelected" Value="True"><Setter Property="Foreground" Value="#483021"/><Setter Property="Background" Value="#FFF0D1"/></Trigger></Style.Triggers>
+   </Style>
+   <Style TargetType="DataGridColumnHeader">
+    <Setter Property="Height" Value="36"/><Setter Property="Background" Value="#FBF3E5"/>
+    <Setter Property="Padding" Value="8,2"/><Setter Property="BorderThickness" Value="0"/>
+    <Setter Property="Foreground" Value="#765D49"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="FontSize" Value="13"/>
+   </Style>
+   <Style x:Key="cell" TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis"/><Setter Property="ToolTip" Value="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/></Style>
+  </Window.Resources>
+  <Grid Background="#FFF9EE">
+   <Grid.RowDefinitions><RowDefinition Height="67"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+   <Border Background="#FFFDF7" BorderBrush="#ECDDC5" BorderThickness="0,0,0,1" Padding="26,0">
+    <DockPanel LastChildFill="False" VerticalAlignment="Center">
+     <Image Name="Brand" Width="33" Height="33"/>
+     <TextBlock FontWeight="Bold" FontSize="21" Text="爪爪看板" VerticalAlignment="Center" Margin="10,0,26,0"/>
+     <StackPanel Name="Nav" Orientation="Horizontal">
+      <Button Content="网站去向" Tag="home" Click="Go" Padding="10,9"/><Button Content="软件流向" Tag="flow" Click="Go" Padding="10,9" Margin="6,0"/>
+      <Button Content="流量中心" Tag="stats" Click="Go" Padding="10,9" Margin="0,0,6,0"/>
+      <Button Content="每日流量" Tag="daily" Click="Go" Padding="10,9" Margin="0,0,6,0"/>
+      <Button Content="网卡与路由" Tag="network" Click="Go" Padding="10,9"/><Button Content="网站体检" Tag="probe" Click="Go" Padding="10,9" Margin="6,0"/>
+     </StackPanel>
+     <Button DockPanel.Dock="Right" Content="悬浮窗" Click="ToggleWidget" Margin="10,0,0,0"/>
+     <Button Name="PauseButton" DockPanel.Dock="Right" Content="暂停刷新" Click="Pause"/>
+    </DockPanel>
+   </Border>
+   <Grid Grid.Row="1" Margin="26,0,26,16">
+    <Grid.RowDefinitions><RowDefinition Height="106"/><RowDefinition Height="*"/><RowDefinition Height="32"/></Grid.RowDefinitions>
+    <DockPanel>
+     <Image Name="Pets" Width="161" Height="91" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" ToolTip="橘子认路，豆豆帮你查网站"/>
+     <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" HorizontalAlignment="Right">
+      <TextBlock Name="SpeedStats" Text="正在读取网速" FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Right"/>
+      <TextBlock Name="Stamp" Margin="0,6,0,0" Style="{StaticResource soft}" HorizontalAlignment="Right"/>
+     </StackPanel>
+     <StackPanel VerticalAlignment="Center" Margin="20,0,12,0">
+      <TextBlock Name="TitleLine" FontSize="24" FontWeight="Bold" Text="软件访问了哪些网站？"/>
+      <TextBlock Name="SubLine" Style="{StaticResource soft}" Margin="0,6,0,0"/>
+     </StackPanel>
+    </DockPanel>
+    <Grid Name="Home" Grid.Row="1">
+     <Grid.RowDefinitions><RowDefinition Height="76"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+     <UniformGrid Columns="5" Name="Counters" Margin="-6,0,-6,12">
+      <Button Tag="all" Margin="6,0" Click="Filter" Background="#FFE4AC"/>
+      <Button Tag="Direct" Margin="6,0" Click="Filter" Background="#E3F5E5" Foreground="#275D41"/>
+      <Button Tag="Relay" Margin="6,0" Click="Filter" Background="#EFE8FF" Foreground="#654691"/>
+      <Button Tag="Unknown" Margin="6,0" Click="Filter" Background="#FFEFDC" Foreground="#8B4F1D"/>
+      <Button Tag="other" Margin="6,0" Click="Filter" Background="#E5F1FA" Foreground="#47657A"/>
+     </UniformGrid>
+     <Border Grid.Row="1" Style="{StaticResource box}" Padding="16,14,16,7">
+      <Grid>
+       <Grid.RowDefinitions><RowDefinition Height="40"/><RowDefinition Height="49"/><RowDefinition Height="*"/><RowDefinition Height="32"/></Grid.RowDefinitions>
+       <DockPanel>
+        <Button Name="Connect" DockPanel.Dock="Right" Style="{StaticResource gold}" Content="接入 FlClash" Margin="10,0,0,0" Click="SourceSettings"/>
+        <Button DockPanel.Dock="Right" Content="导入记录" Margin="10,0,0,0" Click="Import"/>
+        <Button Name="BrowserOnly" Content="仅浏览器" Click="Browsers" Margin="0,0,10,0"/>
+        <Grid><TextBox Name="Query" TextChanged="ReFilter" AutomationProperties.Name="搜索域名、软件或 IP" MaxLength="250"/>
+         <TextBlock Name="Hint" Text="搜索网站、软件名或 IP，如 chrome" Margin="12,0" Foreground="#987E69" VerticalAlignment="Center" IsHitTestVisible="False"/></Grid>
+       </DockPanel>
+       <DockPanel Grid.Row="1">
+        <Button Name="Clear" DockPanel.Dock="Right" Content="清空筛选" Click="Reset" Background="Transparent" Padding="8,3" VerticalAlignment="Center"/>
+        <TextBlock Name="Source" Style="{StaticResource soft}" VerticalAlignment="Center" Margin="2,0,8,0"/>
+       </DockPanel>
+       <DataGrid Name="Sites" Grid.Row="2" SelectionUnit="FullRow" MouseDoubleClick="OpenDetails" KeyDown="SelectKey" SizeChanged="SizeColumns">
+        <DataGrid.Columns>
+         <DataGridTemplateColumn Header="软件" Width="1.35*"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+          <DockPanel><Image Width="22" Height="22" Source="{Binding Icon, Converter={StaticResource icons}}" Margin="0,0,8,0" RenderOptions.BitmapScalingMode="HighQuality"/><TextBlock Text="{Binding App}" FontWeight="SemiBold" VerticalAlignment="Center" Style="{StaticResource cell}"/></DockPanel>
+         </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+         <DataGridTextColumn Header="网站 / 目标地址" Binding="{Binding Site}" Width="1.85*" ElementStyle="{StaticResource cell}"/>
+         <DataGridTemplateColumn Header="分流结果" Width="90"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+          <Border CornerRadius="9" Background="{Binding Bg}" Padding="10,5" HorizontalAlignment="Left"><TextBlock Text="{Binding Result}" Foreground="{Binding Color}" FontSize="13" FontWeight="SemiBold"/></Border>
+         </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+         <DataGridTextColumn Header="直连 / 所选节点" Binding="{Binding Node}" Width="1.23*" ElementStyle="{StaticResource cell}"/>
+         <DataGridTextColumn Header="怎么接入的" Binding="{Binding Route}" Width="1.42*" ElementStyle="{StaticResource cell}"/>
+         <DataGridTextColumn Header="条数" Binding="{Binding Count}" Width="56"/>
+         <DataGridTemplateColumn Width="80"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+          <Button Content="看路径" Foreground="#9D522B" Padding="8,5" Click="DetailClick"/>
+         </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+        </DataGrid.Columns>
+       </DataGrid>
+       <TextBlock Name="NoItems" Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" Foreground="#92735E" IsHitTestVisible="False"/>
+       <DockPanel Grid.Row="3">
+        <CheckBox Name="IncludeCore" DockPanel.Dock="Right" Content="包含代理程序自身外连" VerticalAlignment="Center" Click="ReFilter"/>
+        <TextBlock Name="Foot" Style="{StaticResource soft}" VerticalAlignment="Center"/>
+       </DockPanel>
+      </Grid>
+     </Border>
+    </Grid>
+    <Grid Name="FlowPage" Grid.Row="1" Visibility="Collapsed">
+     <Border Style="{StaticResource box}" Padding="24,16">
+      <Grid>
+       <Grid.RowDefinitions><RowDefinition Height="44"/><RowDefinition Height="*"/><RowDefinition Height="60"/></Grid.RowDefinitions>
+       <DockPanel><TextBlock Text="软件" Style="{StaticResource heading}"/><TextBlock HorizontalAlignment="Right" Text="第一站（不是最终去向）" Style="{StaticResource heading}"/></DockPanel>
+       <Canvas Name="Ribbon" Grid.Row="1" ClipToBounds="True" SizeChanged="Redraw"/>
+       <TextBlock Grid.Row="2" Style="{StaticResource soft}" VerticalAlignment="Center" Text="点左侧软件查看网站清单。线宽按连接数的平方根缩放，不代表流量大小。TUN 是接管流量的入口，接管后仍可按不同网站选择直连或代理节点。"/>
+      </Grid>
+     </Border>
+    </Grid>
+    <Grid Name="StatsPage" SizeChanged="SizeStats" Grid.Row="1" Visibility="Collapsed">
+     <Grid.RowDefinitions><RowDefinition Height="181"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="1.65*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+      <Border Name="GraphShell" Style="{StaticResource box}" Margin="0,0,6,10">
+       <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="32"/><RowDefinition Height="*"/><RowDefinition Height="19"/></Grid.RowDefinitions>
+        <DockPanel>
+         <TextBlock Style="{StaticResource heading}" Text="实时网速"/>
+         <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" Margin="0,3,0,0">
+          <TextBlock Foreground="#147878" FontWeight="Bold" Name="ChartDown"/>
+          <TextBlock Foreground="#AD521D" FontWeight="Bold" Name="ChartUp" Margin="16,0,0,0"/>
+         </StackPanel>
+        </DockPanel>
+        <Canvas Name="Plot" Grid.Row="1" ClipToBounds="True" Margin="0,3,0,3" SizeChanged="PlotResized" Background="#FFFEF9"/>
+        <DockPanel Grid.Row="2">
+         <TextBlock Foreground="#806352" FontSize="12" Text="60 秒前"/>
+         <TextBlock Foreground="#806352" FontSize="12" Text="现在" DockPanel.Dock="Right"/>
+         <TextBlock Name="Peak" FontSize="12" Foreground="#806352" HorizontalAlignment="Center"/>
+        </DockPanel>
+       </Grid>
+      </Border>
+      <Border Name="BudgetShell" Style="{StaticResource box}" Margin="6,0,0,10" Grid.Column="1" Background="#FFF2D9">
+       <Grid>
+        <Grid.RowDefinitions><RowDefinition Height="31"/><RowDefinition Height="*"/><RowDefinition Height="8"/><RowDefinition Height="25"/><RowDefinition Height="23"/></Grid.RowDefinitions>
+        <DockPanel>
+         <Button Name="PlanAction" DockPanel.Dock="Right" Content="设置预算" Click="EditPlan" Padding="10,3"/>
+         <TextBlock Style="{StaticResource heading}" VerticalAlignment="Center" Text="本月预算"/>
+        </DockPanel>
+        <TextBlock Grid.Row="1" Name="UsageAmount" FontWeight="Bold" FontSize="17" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+        <Border Grid.Row="2" CornerRadius="5" Background="#EFDCBB" ClipToBounds="True">
+         <Grid Name="BudgetStrip"><Grid.ColumnDefinitions><ColumnDefinition Width="0*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+          <Border Name="BudgetFill" Background="#EB9752" CornerRadius="5"/>
+         </Grid>
+        </Border>
+        <TextBlock Grid.Row="3" Name="UsageHint" VerticalAlignment="Center" FontSize="13" Foreground="#76513D" TextTrimming="CharacterEllipsis"/>
+        <CheckBox Grid.Row="4" Name="AutoStart" VerticalAlignment="Center" Click="StartupClick" Foreground="#523A28" Content="开机启动 · 登录后收进托盘"/>
+       </Grid>
+      </Border>
+     </Grid>
+     <Border Name="ListShell" Grid.Row="1" Style="{StaticResource box}" Padding="15,11">
+      <Grid>
+       <Grid.RowDefinitions><RowDefinition Height="39"/><RowDefinition Height="*"/><RowDefinition Height="26"/></Grid.RowDefinitions>
+       <DockPanel>
+        <Button Name="RankConnect" DockPanel.Dock="Right" Click="SourceSettings" Content="接入 FlClash" Margin="8,0,0,5" Padding="10,4"/>
+        <ComboBox Name="Period" DockPanel.Dock="Right" Margin="6,0,0,5" Width="100" SelectedIndex="0" SelectionChanged="PeriodChanged" Padding="10,4" VerticalContentAlignment="Center">
+         <ComboBoxItem Content="今天"/><ComboBoxItem Content="昨天"/><ComboBoxItem Content="近 7 天"/><ComboBoxItem Content="本月"/>
+        </ComboBox>
+        <Button Name="AppsTab" Tag="apps" Click="RankingChanged" Padding="13,4" Margin="0,0,6,5" Content="软件排行榜"/>
+        <Button Name="NodesTab" Tag="nodes" Click="RankingChanged" Padding="13,4" Margin="0,0,8,5" Content="代理节点"/>
+        <TextBlock Name="RankInfo" Style="{StaticResource soft}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+       </DockPanel>
+       <DataGrid Name="RankList" Grid.Row="1" RowHeight="40" Margin="0,4,0,0">
+        <DataGrid.Columns>
+         <DataGridTextColumn Header="#" Width="43" Binding="{Binding Index}"/>
+         <DataGridTextColumn Header="软件" Width="1.9*" Binding="{Binding Name}" ElementStyle="{StaticResource cell}" FontWeight="SemiBold"/>
+         <DataGridTextColumn Header="合计" Width="*" Binding="{Binding Total}" FontWeight="Bold" Foreground="#714995"/>
+         <DataGridTextColumn Header="↓ 下载" Width="*" Binding="{Binding Down}" Foreground="#147878"/>
+         <DataGridTextColumn Header="↑ 上传" Width="*" Binding="{Binding Up}" Foreground="#AD521D"/>
+         <DataGridTemplateColumn Width="1.6*" Header="榜内占比">
+          <DataGridTemplateColumn.CellTemplate>
+           <DataTemplate>
+            <Grid Margin="8,0,6,0">
+             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="57"/></Grid.ColumnDefinitions>
+             <ProgressBar Height="8" BorderThickness="0" Foreground="#AE92D6" Background="#F1EAF6" Value="{Binding Percent}" VerticalAlignment="Center"/>
+             <TextBlock Grid.Column="1" Text="{Binding Share}" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="13"/>
+            </Grid>
+           </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+         </DataGridTemplateColumn>
+        </DataGrid.Columns>
+       </DataGrid>
+       <TextBlock Name="RankEmpty" Grid.Row="1" Margin="8,35,8,0" Style="{StaticResource soft}" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+       <TextBlock Grid.Row="2" Name="RankHint" VerticalAlignment="Bottom" Style="{StaticResource soft}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+      </Grid>
+     </Border>
+    </Grid>
+    <Grid Name="DailyPage" Grid.Row="1" Visibility="Collapsed">
+     <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+     </Grid.RowDefinitions>
+     <DockPanel Margin="2,0,2,7">
+      <Button Name="UsageConnect" Content="接入设置" DockPanel.Dock="Right" Click="SourceSettings" Padding="13,6" Margin="8,0,0,0"/>
+      <Button Content="回到今天" DockPanel.Dock="Right" Click="TodayClick" Padding="13,6"/>
+      <TextBlock Name="DayTitle" Style="{StaticResource heading}" VerticalAlignment="Center" Margin="0,0,15,0"/>
+      <TextBlock Name="MeterStatus" Style="{StaticResource soft}" VerticalAlignment="Center"/>
+     </DockPanel>
+     <UniformGrid Grid.Row="1" Name="DailyCards" Columns="4" Margin="-5,0,-5,12"/>
+     <Border Grid.Row="2" Style="{StaticResource box}">
+      <DockPanel>
+       <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+        <TextBlock Text="每日明细" Style="{StaticResource heading}"/>
+        <TextBlock Text="点选日期查看上方收发量    ·    最多保留 90 个记录日" Style="{StaticResource soft}" VerticalAlignment="Center" HorizontalAlignment="Right"/>
+       </DockPanel>
+       <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource soft}" Margin="0,8,0,0" Text="未分清：FlClash 统计到、但没看清走哪条路的流量。   — 表示没有数据。仅统计看板运行期间，含托盘后台。"/>
+       <DataGrid Name="Days" RowHeight="42" SelectionChanged="DaySelected" SelectionMode="Single">
+        <DataGrid.Columns>
+         <DataGridTextColumn Header="日期" Width="1.2*" Binding="{Binding Label}" FontWeight="SemiBold"/>
+         <DataGridTextColumn Header="Wi-Fi" Width="*" Binding="{Binding Wifi}" Foreground="#176884" FontWeight="SemiBold"/>
+         <DataGridTextColumn Header="有线等网卡" Width="*" Binding="{Binding Other}"/>
+         <DataGridTextColumn Header="走代理" Width="*" Binding="{Binding Relay}" Foreground="#6A4697" FontWeight="SemiBold"/>
+         <DataGridTextColumn Header="内核直连" Width="*" Binding="{Binding Direct}" Foreground="#26704D"/>
+         <DataGridTextColumn Header="未分清" Width="*" Binding="{Binding Unknown}"/>
+        </DataGrid.Columns>
+       </DataGrid>
+      </DockPanel>
+     </Border>
+    </Grid>
+    <Grid Name="NetworkPage" Grid.Row="1" Visibility="Collapsed">
+     <Grid.RowDefinitions><RowDefinition Height="Auto" MaxHeight="195"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+     <ScrollViewer VerticalScrollBarVisibility="Auto"><WrapPanel Name="Adapters"/></ScrollViewer>
+     <Border Grid.Row="1" Style="{StaticResource box}" Margin="0,10,0,0">
+      <DockPanel>
+       <TextBox Name="FindRoute" DockPanel.Dock="Top" ToolTip="按网卡、网段或网关过滤" Margin="0,0,0,12" TextChanged="SearchRoutes"/>
+       <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource soft}" Text="上框可筛选网段或网卡。默认路由不代表所有应用都走它。跃点数不含接口跃点数。" Margin="0,10,0,0"/>
+       <DataGrid Name="Routes" SizeChanged="SizeColumns"><DataGrid.Columns>
+        <DataGridTextColumn Header="目标网段" Width="2*" Binding="{Binding Prefix}" ElementStyle="{StaticResource cell}"/>
+        <DataGridTextColumn Header="下一跳" Width="2*" Binding="{Binding Gateway}" ElementStyle="{StaticResource cell}"/>
+        <DataGridTextColumn Header="网卡" Width="2*" Binding="{Binding Adapter}" ElementStyle="{StaticResource cell}"/>
+        <DataGridTextColumn Header="路由跃点数" Width="*" Binding="{Binding Metric}"/>
+       </DataGrid.Columns></DataGrid>
+      </DockPanel>
+     </Border>
+    </Grid>
+    <Border Grid.Row="1" Name="ProbePage" Visibility="Collapsed" Style="{StaticResource box}">
+     <DockPanel>
+      <DockPanel DockPanel.Dock="Top">
+       <Button DockPanel.Dock="Right" Name="CheckSite" Content="开始体检" Click="Diagnose" Style="{StaticResource gold}"/>
+       <ComboBox Name="Mode" DockPanel.Dock="Right" SelectedIndex="0" Padding="8" VerticalContentAlignment="Center" Margin="10,0" MinWidth="175">
+        <ComboBoxItem Content="对比两种接入方式"/><ComboBoxItem Content="不指定手动代理"/><ComboBoxItem Content="只使用手动代理"/>
+       </ComboBox>
+       <TextBox Name="Url" KeyDown="SiteKey" MaxLength="2048" ToolTip="粘贴需要检查的网址"/>
+      </DockPanel>
+      <TextBlock DockPanel.Dock="Top" Name="Explanation" Style="{StaticResource soft}" Margin="0,14,0,15" Text="输入网址，例如 example.com。仅检查首页，不带账号或网页参数。对比模式会分别尝试不指定代理和使用系统手动代理。"/>
+      <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Name="ReportPanel"/></ScrollViewer>
+     </DockPanel>
+    </Border>
+    <DockPanel Grid.Row="2" Margin="2,7,2,0">
+      <TextBlock DockPanel.Dock="Right" Text="仅在本机显示   ·   不记录浏览历史" Style="{StaticResource soft}"/>
+      <TextBlock Name="Note" Style="{StaticResource soft}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+    </DockPanel>
+   </Grid>
+  </Grid>
+</Window>

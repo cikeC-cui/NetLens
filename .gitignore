@@ -1,0 +1,30 @@
+# Local build and test output
+[Bb]in/
+[Oo]bj/
+[Bb]uild/
+[Aa]rtifacts/
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.exe
+*.dll
+*.pdb
+*.log
+*.zip
+# Local settings, usage history and credentials
+.env*
+*.pem
+*.key
+*.pfx
+*.json
+*.yaml
+*.yml
+*.lnk
+*.local
+*.png
+!src/Mascots.png
+*.jpg
+*.jpeg
+*.webp
